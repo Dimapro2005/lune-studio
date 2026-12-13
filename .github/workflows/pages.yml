@@ -1,0 +1,46 @@
+name: Publish Web App
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Build web app
+        run: |
+          if [ ! -f web/manifest.json ]; then
+            flutter create --platforms=web --org com.lunestudio --project-name lune_studio .
+          fi
+          flutter pub get
+          flutter build web --release --base-href "/${GITHUB_REPOSITORY#*/}/"
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: build/web
+      - name: Deploy Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
