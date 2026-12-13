@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_contacts/flutter_contacts.dart';
+import 'package:permission_handler/permission_handler.dart';
 import '../main.dart';
 import '../models/models.dart';
 import '../services/services.dart';
@@ -52,12 +53,12 @@ class _MasterHomeScreenState extends State<MasterHomeScreen> with WidgetsBinding
     _contactsLoading = true;
     if (mounted) setState(() { _contactsError = null; _contactsDenied = false; });
     try {
-      final status = await FlutterContacts.permissions.request(PermissionType.read);
-      if (status != PermissionStatus.granted) {
+      final granted = await FlutterContacts.requestPermission();
+      if (!granted) {
         if (mounted) setState(() { _contactsDenied = true; _contactsLoaded = false; });
         return;
       }
-      final contacts = await FlutterContacts.getAll(properties: {ContactProperty.phone});
+      final contacts = await FlutterContacts.getContacts(withProperties: true);
       final favorites = await AppStorage.loadFavoriteContacts();
       if (mounted) setState(() {
         _phoneContacts = contacts; _favorites = favorites;
@@ -79,7 +80,7 @@ class _MasterHomeScreenState extends State<MasterHomeScreen> with WidgetsBinding
 
   Future<void> _openSettings() async {
     if (kIsWeb) return;
-    await FlutterContacts.permissions.openSettings();
+    await openAppSettings();
   }
 
   Future<void> _sync({required bool initial}) async {

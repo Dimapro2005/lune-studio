@@ -299,7 +299,7 @@ class _SettingsSheetState extends State<SettingsSheet> {
         ]))); },
         icon: const Icon(Icons.help_outline, size: 18), label: const Text('Инструкция')),
       const SizedBox(height: 10),
-      FilledButton(onPressed: () => Navigator.pop(context, AppSettings(salonPercent: _p, darkMode: _d)),
+      FilledButton(onPressed: () => Navigator.pop(context, AppSettings(salonPercent: _p, darkMode: _d, phonePreview: widget.settings.phonePreview)),
         style: FilledButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 13), backgroundColor: const Color(0xFFFF2D55), foregroundColor: Colors.white, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
         child: const Text('Сохранить', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700))),
     ]));
